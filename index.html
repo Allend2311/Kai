@@ -1196,7 +1196,7 @@
         await musicAudio.play();
       } catch (error) {
         if (error instanceof DOMException && error.name === "NotAllowedError") {
-          setText(playerFeedback, "CLICK TO START MUSIC");
+          setText(playerFeedback, "CLICK ANYWHERE TO START MUSIC");
           return;
         }
 
@@ -1213,6 +1213,14 @@
 
       await startPlayback();
     });
+
+    function startMusicAfterFirstClick(event) {
+      document.removeEventListener("click", startMusicAfterFirstClick);
+      if (event.target instanceof Element && event.target.closest("#playToggle")) return;
+      if (musicAudio.paused) startPlayback();
+    }
+
+    document.addEventListener("click", startMusicAfterFirstClick);
 
     musicAudio.addEventListener("loadedmetadata", updateProgress);
     musicAudio.addEventListener("durationchange", updateProgress);
