@@ -429,8 +429,8 @@
       min-height: 100vh;
       color: var(--text);
       background:
-        linear-gradient(rgba(7, 6, 9, .52), rgba(7, 6, 9, .68)),
-        url("assets/A7278BC2-84BA-4817-8106-F58FFBB27653.jpg") center center / cover fixed no-repeat,
+        linear-gradient(rgba(7, 6, 9, .3), rgba(7, 6, 9, .45)),
+        url("assets/standard.gif") center center / 100% 100% fixed no-repeat,
         #09070e;
       font-family: var(--font);
     }
@@ -587,8 +587,8 @@
         linear-gradient(145deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .018) 44%),
         rgba(20, 16, 29, .62);
       box-shadow: 0 28px 100px rgba(0, 0, 0, .35), inset 0 1px rgba(255, 255, 255, .14);
-      backdrop-filter: blur(28px) saturate(135%);
-      -webkit-backdrop-filter: blur(28px) saturate(135%);
+      backdrop-filter: blur(8px) saturate(115%);
+      -webkit-backdrop-filter: blur(8px) saturate(115%);
       animation: card-rise .7s cubic-bezier(.2, .75, .25, 1) both;
     }
 
@@ -758,6 +758,12 @@
       font-size: 15px;
     }
 
+    .note-icon img {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+    }
+
     .note-text { min-width: 0; color: #f4effa; font-size: 12px; }
     .note-label { margin-bottom: 5px; font-size: 8px; }
     .note-text p { overflow-wrap: anywhere; margin: 0; }
@@ -776,59 +782,201 @@
     .music-player {
       position: fixed;
       z-index: 10;
+      isolation: isolate;
       bottom: 18px;
       left: 18px;
-      width: min(366px, calc(100vw - 28px));
-      padding: 12px 14px 10px;
-      border: 1px solid rgba(255, 255, 255, .17);
-      border-radius: 17px;
-      background: rgba(13, 10, 19, .9);
-      box-shadow: 0 16px 48px rgba(0, 0, 0, .48), inset 0 1px rgba(255, 255, 255, .08);
-      backdrop-filter: blur(22px) saturate(135%);
-      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      width: min(382px, calc(100vw - 28px));
+      overflow: hidden;
+      padding: 16px 16px 13px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      border-radius: 22px;
+      background:
+        linear-gradient(150deg, rgba(48, 33, 68, .78), rgba(13, 10, 20, .9) 55%),
+        rgba(13, 10, 19, .86);
+      box-shadow:
+        0 24px 62px rgba(0, 0, 0, .55),
+        0 0 0 1px rgba(190, 140, 255, .05) inset,
+        inset 0 1px rgba(255, 255, 255, .1);
+      backdrop-filter: blur(20px) saturate(140%);
+      -webkit-backdrop-filter: blur(20px) saturate(140%);
     }
 
-    .player-track { display: flex; align-items: center; gap: 11px; }
-    .player-cover { width: 42px; height: 42px; flex: 0 0 auto; object-fit: contain; border-radius: 10px; background: rgba(255, 255, 255, .045); }
+    .music-player::before {
+      position: absolute;
+      top: 0;
+      left: 12%;
+      width: 76%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(228, 188, 255, .9), rgba(139, 216, 255, .7), transparent);
+      content: "";
+      pointer-events: none;
+    }
+
+    .music-player::after {
+      position: absolute;
+      z-index: -1;
+      top: -46%;
+      right: -18%;
+      width: 230px;
+      height: 230px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(163, 91, 255, .3), transparent 68%);
+      filter: blur(12px);
+      content: "";
+      pointer-events: none;
+    }
+
+    .player-track { position: relative; z-index: 1; display: flex; align-items: center; gap: 13px; }
+
+    .player-cover {
+      width: 46px;
+      height: 46px;
+      flex: 0 0 auto;
+      object-fit: contain;
+      border-radius: 14px;
+      background: linear-gradient(150deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .02));
+      box-shadow:
+        0 0 0 1px rgba(212, 172, 255, .28),
+        0 8px 22px rgba(0, 0, 0, .45),
+        0 0 20px rgba(160, 100, 255, .22);
+    }
+
     .player-info { min-width: 0; flex: 1; }
-    .player-title { overflow: hidden; margin: 0 0 4px; color: #fffaff; font-size: 12px; font-weight: 700; letter-spacing: .025em; text-overflow: ellipsis; white-space: nowrap; }
-    .player-artist { overflow: hidden; margin: 0; color: rgba(224, 211, 237, .61); font-size: 9px; letter-spacing: .035em; text-overflow: ellipsis; white-space: nowrap; }
+
+    .player-title {
+      overflow: hidden;
+      margin: 0 0 5px;
+      color: transparent;
+      background: linear-gradient(90deg, #ffffff, #e3c7ff 58%, #bfe6ff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      font-size: 12.5px;
+      font-weight: 750;
+      letter-spacing: .07em;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .player-artist { overflow: hidden; margin: 0; color: rgba(207, 194, 224, .62); font-size: 8.5px; font-weight: 600; letter-spacing: .13em; text-transform: uppercase; text-overflow: ellipsis; white-space: nowrap; }
 
     .play-toggle {
-      width: 36px;
-      height: 36px;
+      position: relative;
+      width: 44px;
+      height: 44px;
       display: grid;
       flex: 0 0 auto;
       place-items: center;
-      border: 1px solid rgba(228, 198, 255, .45);
+      border: 1px solid rgba(231, 201, 255, .5);
       border-radius: 50%;
-      background: linear-gradient(145deg, #e1c4ff, #ac7de5);
-      box-shadow: 0 0 18px rgba(183, 132, 235, .3);
-      color: #1a1025;
+      background: radial-gradient(circle at 32% 28%, #f5e5ff, #c79cf0 44%, #8b5fd0 100%);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, .18) inset,
+        0 6px 18px rgba(0, 0, 0, .4),
+        0 0 24px rgba(178, 120, 255, .55);
+      color: #180f24;
       cursor: pointer;
-      font-size: 13px;
-      transition: transform .18s, filter .18s;
+      font-size: 14px;
+      transition: transform .2s, box-shadow .25s, filter .2s;
     }
 
-    .play-toggle:hover { transform: scale(1.06); filter: brightness(1.08); }
+    .play-toggle::before {
+      position: absolute;
+      inset: -4px;
+      border: 1px solid rgba(197, 152, 255, .3);
+      border-radius: 50%;
+      content: "";
+      pointer-events: none;
+    }
+
+    .play-toggle:hover {
+      transform: scale(1.07);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, .24) inset,
+        0 8px 22px rgba(0, 0, 0, .45),
+        0 0 36px rgba(190, 130, 255, .8);
+      filter: brightness(1.06);
+    }
+
+    .play-toggle:active { transform: scale(.97); }
     .play-toggle:disabled { cursor: not-allowed; opacity: .5; }
 
     .player-controls {
+      position: relative;
+      z-index: 1;
       display: grid;
-      grid-template-columns: 27px minmax(35px, 1fr) 27px 19px 58px;
+      grid-template-columns: 30px minmax(35px, 1fr) 30px 18px 60px;
       align-items: center;
-      gap: 6px;
-      margin-top: 9px;
+      gap: 8px;
+      margin-top: 15px;
+      padding-top: 13px;
+      border-top: 1px solid rgba(255, 255, 255, .08);
     }
 
-    .player-time { color: rgba(225, 214, 235, .58); font-size: 8px; font-variant-numeric: tabular-nums; text-align: center; }
-    .player-range { width: 100%; height: 4px; margin: 0; appearance: none; border: 0; border-radius: 99px; outline: none; background: linear-gradient(90deg, #d3a8ff var(--range-progress, 0%), rgba(255, 255, 255, .17) var(--range-progress, 0%)); cursor: pointer; }
-    .player-range::-webkit-slider-thumb { width: 9px; height: 9px; appearance: none; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(220, 185, 255, .65); }
-    .player-range::-moz-range-thumb { width: 9px; height: 9px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 8px rgba(220, 185, 255, .65); }
+    .player-time { color: rgba(226, 214, 240, .66); font-size: 9px; font-variant-numeric: tabular-nums; letter-spacing: .04em; text-align: center; }
 
-    .volume-toggle { width: 19px; height: 22px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: rgba(235, 222, 248, .76); cursor: pointer; }
-    .volume-toggle svg { width: 15px; height: 15px; }
-    .player-feedback { margin-top: 8px; color: rgba(200, 185, 216, .45); font-size: 7px; font-weight: 700; letter-spacing: .13em; }
+    .player-range {
+      width: 100%;
+      height: 4px;
+      margin: 0;
+      appearance: none;
+      -webkit-appearance: none;
+      border: 0;
+      border-radius: 99px;
+      outline: none;
+      background: linear-gradient(90deg, #c9a2ff var(--range-progress, 0%), rgba(255, 255, 255, .14) var(--range-progress, 0%));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05);
+      cursor: pointer;
+    }
+
+    .player-range::-webkit-slider-thumb {
+      width: 11px;
+      height: 11px;
+      appearance: none;
+      -webkit-appearance: none;
+      border: 0;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(201, 162, 255, .22), 0 0 12px rgba(210, 170, 255, .9);
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .player-range:hover::-webkit-slider-thumb { transform: scale(1.15); box-shadow: 0 0 0 4px rgba(201, 162, 255, .28), 0 0 16px rgba(210, 170, 255, 1); }
+
+    .player-range::-moz-range-thumb {
+      width: 11px;
+      height: 11px;
+      border: 0;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(201, 162, 255, .22), 0 0 12px rgba(210, 170, 255, .9);
+    }
+
+    .volume-toggle { width: 22px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; background: transparent; color: rgba(235, 222, 248, .82); cursor: pointer; transition: color .2s, filter .2s; }
+    .volume-toggle:hover { color: #e7c8ff; filter: drop-shadow(0 0 6px rgba(200, 150, 255, .75)); }
+    .volume-toggle svg { width: 16px; height: 16px; }
+
+    .player-feedback {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 12px 2px 0;
+      color: rgba(205, 190, 222, .55);
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    .player-feedback::before {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #c9a2ff;
+      box-shadow: 0 0 8px rgba(201, 162, 255, .9);
+      content: "";
+      animation: pulse 1.8s infinite;
+    }
 
     .profile-bottom {
       flex-wrap: wrap;
@@ -1153,6 +1301,30 @@
       elements.avatar.src = `https://cdn.discordapp.com/avatars/${USER_ID}/${user.avatar}.${extension}?size=256`;
     }
 
+    function renderCustomStatus(customStatus) {
+      const fallback = customStatus ? (customStatus.state || customStatus.details || "Set a custom status") : "No custom status set";
+      const emoji = customStatus && customStatus.emoji;
+
+      elements.noteIcon.replaceChildren();
+      if (!emoji) {
+        elements.noteIcon.textContent = "✦";
+        setText(elements.customStatus, fallback);
+        return;
+      }
+
+      if (emoji.id) {
+        const image = document.createElement("img");
+        image.src = `https://cdn.discordapp.com/emojis/${emoji.id}.${emoji.animated ? "gif" : "png"}?size=32`;
+        image.alt = emoji.name || "custom emoji";
+        elements.noteIcon.append(image);
+        setText(elements.customStatus, fallback);
+        return;
+      }
+
+      elements.noteIcon.textContent = emoji.name || "✦";
+      setText(elements.customStatus, emoji.name && (customStatus.state || customStatus.details) ? `${emoji.name} ${fallback}` : fallback);
+    }
+
     function renderPresence(data) {
       const user = data.discord_user;
       const name = user.global_name || user.display_name || user.username || "Discord user";
@@ -1172,8 +1344,7 @@
       elements.statusPill.dataset.status = status;
       setText(elements.statusText, labels[status]);
       setText(elements.clientText, clients.length ? clients.join(" · ") : "Discord");
-      setText(elements.customStatus, customStatus ? (customStatus.state || customStatus.details || "Set a custom status") : "No custom status set");
-      setText(elements.noteIcon, customStatus && customStatus.emoji ? customStatus.emoji.name : "✦");
+      renderCustomStatus(customStatus);
       renderActivity(data);
       setText(elements.updatedText, `Last updated ${new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).format(new Date())} · Refreshes every minute`);
       elements.updatedText.classList.remove("error-message");
