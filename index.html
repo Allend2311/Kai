@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#09070e">
-  <meta name="description" content="Kai's live Discord presence, powered by Lanyard.">
+  <meta name="description" content="">
   <link rel="icon" type="image/gif" href="assets/3dgifmaker78751.gif">
   <title>Kai</title>
   <style>
@@ -620,6 +620,30 @@
     .card-topline { padding-bottom: 15px; border-bottom: 1px solid rgba(255, 255, 255, .09); }
     .card-index { color: rgba(218, 207, 230, .36); font-variant-numeric: tabular-nums; }
 
+    .view-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: rgba(234, 221, 246, .7);
+      font-size: 9px;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      font-variant-numeric: tabular-nums;
+      transition: color .2s, opacity .2s;
+    }
+
+    .view-counter svg {
+      width: 13px;
+      height: 13px;
+      color: #d9b4ff;
+      filter: drop-shadow(0 0 6px rgba(201, 162, 255, .5));
+    }
+
+    .view-counter.is-error { opacity: .5; }
+    .view-counter.is-error svg { filter: none; color: rgba(218, 207, 230, .5); }
+    .view-label { color: rgba(218, 207, 230, .45); }
+
     .profile-hero { padding: 26px 0 22px; text-align: center; }
 
     .avatar-orbit {
@@ -1153,6 +1177,14 @@
       <section class="glass-card" aria-label="Discord profile">
         <div class="card-topline">
           <span class="card-index">01 — NOW</span>
+          <span class="view-counter" id="viewCounter" title="Unique page views" aria-label="Unique page views">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <span id="viewCount" aria-live="polite">—</span>
+            <span class="view-label">views</span>
+          </span>
         </div>
 
         <div class="profile-hero">
@@ -1232,6 +1264,13 @@
     const API_URL = `https://api.lanyard.rest/v1/users/${USER_ID}`;
     const REFRESH_MS = 60_000;
 
+    const VIEW_API_URL = "https://abacus.jasoncameron.dev";
+    const VIEW_NAMESPACE = "allend2311.github.io";
+    const VIEW_KEY = "kai-profile-views";
+    const VIEW_SEEN_KEY = "kai:view-counted";
+    const VIEW_IP_SALT = "kai-profile-unique-view:";
+    const IP_API_URL = "https://api.ipify.org?format=json";
+
     const elements = {
       introName: document.querySelector("#introName"),
       displayName: document.querySelector("#displayName"),
@@ -1244,11 +1283,116 @@
       customStatus: document.querySelector("#customStatus"),
       noteIcon: document.querySelector("#noteIcon"),
       activityContent: document.querySelector("#activityContent"),
-      updatedText: document.querySelector("#updatedText")
+      updatedText: document.querySelector("#updatedText"),
+      viewCounter: document.querySelector("#viewCounter"),
+      viewCount: document.querySelector("#viewCount")
     };
 
     function setText(element, value) {
       element.textContent = value;
+    }
+
+    function renderViewCount(value) {
+      const formatted = new Intl.NumberFormat().format(value);
+      setText(elements.viewCount, formatted);
+      elements.viewCounter.classList.remove("is-error");
+      elements.viewCounter.title = `${formatted} unique page view${value === 1 ? "" : "s"}`;
+    }
+
+    function renderViewError(error) {
+      console.error("View counter unavailable:", error);
+      elements.viewCounter.classList.add("is-error");
+      setText(elements.viewCount, "—");
+      elements.viewCounter.title = "View counter unavailable";
+    }
+
+    function hasCountedView() {
+      try {
+        return window.localStorage.getItem(VIEW_SEEN_KEY) === "1";
+      } catch {
+        return false;
+      }
+    }
+
+    function markViewCounted() {
+      try {
+        window.localStorage.setItem(VIEW_SEEN_KEY, "1");
+      } catch {
+        // Storage can be blocked; IP deduplication still applies.
+      }
+    }
+
+    async function fetchCounter(key, increment) {
+      const action = increment ? "hit" : "get";
+      const url = `${VIEW_API_URL}/${action}/${encodeURIComponent(VIEW_NAMESPACE)}/${encodeURIComponent(key)}`;
+      const response = await fetch(url, { headers: { Accept: "application/json" }, cache: "no-store" });
+      if (!response.ok) throw new Error(`Counter returned HTTP ${response.status}`);
+      const result = await response.json();
+      if (!Number.isFinite(result.value)) throw new Error("Counter returned an invalid value");
+      return result.value;
+    }
+
+    async function getVisitorIp() {
+      const response = await fetch(IP_API_URL, { headers: { Accept: "application/json" }, cache: "no-store" });
+      if (!response.ok) throw new Error(`IP lookup returned HTTP ${response.status}`);
+      const result = await response.json();
+      if (!result.ip) throw new Error("IP lookup did not return an address");
+      return result.ip;
+    }
+
+    async function getVisitorKey(ip) {
+      const bytes = new TextEncoder().encode(`${VIEW_IP_SALT}${ip}`);
+
+      if (window.crypto && window.crypto.subtle) {
+        const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+        return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+      }
+
+      let hash = 2166136261;
+      for (const byte of bytes) {
+        hash ^= byte;
+        hash = Math.imul(hash, 16777619);
+      }
+      return `u${(hash >>> 0).toString(16).padStart(8, "0")}`;
+    }
+
+    async function recordView() {
+      if (hasCountedView()) {
+        try {
+          renderViewCount(await fetchCounter(VIEW_KEY, false));
+        } catch (error) {
+          renderViewError(error);
+        }
+        return;
+      }
+
+      try {
+        const ip = await getVisitorIp();
+        const visitorKey = await getVisitorKey(ip);
+        const visitsFromIp = await fetchCounter(visitorKey, true);
+        const total = await fetchCounter(VIEW_KEY, visitsFromIp === 1);
+        markViewCounted();
+        renderViewCount(total);
+        return;
+      } catch (error) {
+        console.warn("Could not verify this visitor by IP, falling back to browser-only tracking.", error);
+      }
+
+      try {
+        const total = await fetchCounter(VIEW_KEY, true);
+        markViewCounted();
+        renderViewCount(total);
+      } catch (error) {
+        renderViewError(error);
+      }
+    }
+
+    async function refreshViewCount() {
+      try {
+        renderViewCount(await fetchCounter(VIEW_KEY, false));
+      } catch (error) {
+        console.error("Could not refresh view count:", error);
+      }
     }
 
     function renderActivity(data) {
@@ -1486,6 +1630,9 @@
 
     refreshPresence();
     window.setInterval(refreshPresence, REFRESH_MS);
+
+    recordView();
+    window.setInterval(refreshViewCount, REFRESH_MS);
   </script>
 </body>
 </html>
